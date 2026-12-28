@@ -49,7 +49,7 @@ static void draw_all(void) {
     z_fill(0, 0, W, H, 0xFFFFFF);
     z_fill(0, 0, W, 50, 0x2F6FD0);
     z_text(16, 9, "LibreAcronium", 0xFFFFFF, 0x2F6FD0);
-    scopy(buf, "версия ", sizeof(buf));
+    scopy(buf, "version ", sizeof(buf));
     sadd(buf, si.version, sizeof(buf));
     sadd(buf, " | ", sizeof(buf));
     sadd(buf, si.arch, sizeof(buf));
@@ -61,31 +61,31 @@ static void draw_all(void) {
     sadd(buf, " (", sizeof(buf));
     sadd(buf, si.arch, sizeof(buf));
     sadd(buf, ")", sizeof(buf));
-    kv(ROW_Y + 0 * ROW_H, "Версия:", buf);
+    kv(ROW_Y + 0 * ROW_H, "Version:", buf);
 
     /* 2. Процессор */
-    kv(ROW_Y + 1 * ROW_H, "Процессор:",
-       si.cpu_brand[0] ? si.cpu_brand : "неизвестно");
+    kv(ROW_Y + 1 * ROW_H, "Processor:",
+       si.cpu_brand[0] ? si.cpu_brand : "unknown");
 
     /* 3. Производитель CPU */
-    kv(ROW_Y + 2 * ROW_H, "Производитель:",
-       si.cpu_vendor[0] ? si.cpu_vendor : "неизвестно");
+    kv(ROW_Y + 2 * ROW_H, "Vendor:",
+       si.cpu_vendor[0] ? si.cpu_vendor : "unknown");
 
     /* 4. Память */
     buf[0] = 0;
     snum(buf, (unsigned long)((si.mem_total_kb + 512) / 1024), 24);
-    sadd(buf, " МиБ всего, свободно ", sizeof(buf));
+    sadd(buf, " MiB total, free ", sizeof(buf));
     snum(buf, (unsigned long)((si.mem_free_kb + 512) / 1024), sizeof(buf));
-    sadd(buf, " МиБ", sizeof(buf));
-    kv(ROW_Y + 3 * ROW_H, "Память:", buf);
+    sadd(buf, " MiB", sizeof(buf));
+    kv(ROW_Y + 3 * ROW_H, "Memory:", buf);
 
     /* 5. Куча ядра */
     buf[0] = 0;
     snum(buf, (unsigned long)(si.heap_used / 1024), 24);
     sadd(buf, " / ", sizeof(buf));
     snum(buf, (unsigned long)(si.heap_total / 1024), sizeof(buf));
-    sadd(buf, " КиБ", sizeof(buf));
-    kv(ROW_Y + 4 * ROW_H, "Куча ядра:", buf);
+    sadd(buf, " KiB", sizeof(buf));
+    kv(ROW_Y + 4 * ROW_H, "Kernel heap:", buf);
 
     /* 6. Дисплей */
     if (si.width > 0 && si.height > 0) {
@@ -94,13 +94,13 @@ static void draw_all(void) {
         sadd(buf, "x", sizeof(buf));
         snum(buf, (unsigned long)si.height, sizeof(buf));
         sadd(buf, ", ", sizeof(buf));
-        if (seq(si.display, "i915")) sadd(buf, "i915 (нативный)", sizeof(buf));
+        if (seq(si.display, "i915")) sadd(buf, "i915 (native)", sizeof(buf));
         else if (seq(si.display, "VBE")) sadd(buf, "VBE (Multiboot)", sizeof(buf));
         else sadd(buf, si.display[0] ? si.display : "framebuffer", sizeof(buf));
     } else {
-        scopy(buf, "нет (текстовый режим VGA)", sizeof(buf));
+        scopy(buf, "none (VGA text mode)", sizeof(buf));
     }
-    kv(ROW_Y + 5 * ROW_H, "Дисплей:", buf);
+    kv(ROW_Y + 5 * ROW_H, "Display:", buf);
 
     /* 7. Накопитель */
     if (si.disk[0]) {
@@ -109,43 +109,43 @@ static void draw_all(void) {
         sadd(buf, ", ", sizeof(buf));
         snum(buf, (unsigned long)((si.disk_bytes + 512 * 1024) / (1024 * 1024)),
              sizeof(buf));
-        sadd(buf, " МиБ", sizeof(buf));
+        sadd(buf, " MiB", sizeof(buf));
     } else {
-        scopy(buf, "не найден", sizeof(buf));
+        scopy(buf, "not found", sizeof(buf));
     }
-    kv(ROW_Y + 6 * ROW_H, "Накопитель:", buf);
+    kv(ROW_Y + 6 * ROW_H, "Storage:", buf);
 
     /* 8. Сеть */
     if (si.nic_present) {
         buf[0] = 0;
-        scopy(buf, si.nic[0] ? si.nic : "сеть", sizeof(buf));
+        scopy(buf, si.nic[0] ? si.nic : "network", sizeof(buf));
         sadd(buf, ",", sizeof(buf));
         append_mac(buf, si.nic_mac, sizeof(buf));
-        sadd(buf, si.nic_link ? ", линк UP" : ", линк DOWN", sizeof(buf));
+        sadd(buf, si.nic_link ? ", link UP" : ", link DOWN", sizeof(buf));
     } else {
-        scopy(buf, "не найдена", sizeof(buf));
+        scopy(buf, "not found", sizeof(buf));
     }
-    kv(ROW_Y + 7 * ROW_H, "Сеть:", buf);
+    kv(ROW_Y + 7 * ROW_H, "Network:", buf);
 
     /* 9. Число PCI-устройств */
     buf[0] = 0;
     snum(buf, pci_count, sizeof(buf));
-    kv(ROW_Y + 8 * ROW_H, "PCI-устройств:", buf);
+    kv(ROW_Y + 8 * ROW_H, "PCI devices:", buf);
 
     /* 10. Время работы (обновляется отдельно) */
-    z_text(16, UPTIME_Y, tr("Время работы:"), 0x606060, 0xFFFFFF);
+    z_text(16, UPTIME_Y, tr("Uptime:"), 0x606060, 0xFFFFFF);
 
     z_fill(16, 292, W - 32, 1, 0xC8D0D8);
-    z_text(16, 302, tr("Лицензия: GPL-3.0-or-later | (c) 2026 REDPEAK Software"),
+    z_text(16, 302, tr("License: GPL-3.0-or-later | (c) 2026 REDPEAK Software"),
            0x505860, 0xFFFFFF);
-    z_text(16, 320, tr("Ядро LibreAcronium | дисплей-сервер Z11"),
+    z_text(16, 320, tr("LibreAcronium kernel | Z11 display server"),
            0x808890, 0xFFFFFF);
 
     draw_uptime();
 }
 
 ENTRY {
-    z_window(tr("О системе"), W, H);
+    z_window(tr("About System"), W, H);
     memset(&si, 0, sizeof(si));
     if (sys_sysinfo(&si) != 0) memset(&si, 0, sizeof(si));
     long n = sys_pci_list(0, 0);

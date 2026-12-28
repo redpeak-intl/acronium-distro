@@ -4,5 +4,5 @@ Editor:edit
 Calculator:calc
 Paint:paint
 Clock:clock
-Диспетчер устройств:devices
-О системе:about
+Device Manager:devices
+About System:about

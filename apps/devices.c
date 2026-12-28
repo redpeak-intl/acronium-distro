@@ -68,7 +68,7 @@ static void append_mib(char *b, unsigned long long bytes, int max) {
     t[0] = 0;
     snum(t, (unsigned long)((bytes + 512 * 1024) / (1024 * 1024)), sizeof(t));
     sadd(b, t, max);
-    sadd(b, " МиБ", max);
+    sadd(b, " MiB", max);
 }
 
 static const char *vendor_name(unsigned short vid) {
@@ -97,29 +97,29 @@ static const char *vendor_name(unsigned short vid) {
 static const char *class_name(unsigned cls, unsigned sub) {
     switch (cls) {
     case 0x01:
-        if (sub == 0x01) return "IDE-контроллер";
-        if (sub == 0x06) return "SATA/AHCI контроллер";
-        if (sub == 0x00) return "SCSI-контроллер";
-        return "Контроллер накопителей";
+        if (sub == 0x01) return "IDE controller";
+        if (sub == 0x06) return "SATA/AHCI controller";
+        if (sub == 0x00) return "SCSI controller";
+        return "Storage controller";
     case 0x02:
-        if (sub == 0x00) return "Ethernet-контроллер";
-        return "Сетевой контроллер";
+        if (sub == 0x00) return "Ethernet controller";
+        return "Network controller";
     case 0x03:
-        if (sub == 0x00) return "Видеоконтроллер VGA";
-        if (sub == 0x80) return "Дисплейный контроллер";
-        return "Видеоконтроллер";
-    case 0x04: return "Мультимедиа";
+        if (sub == 0x00) return "VGA video controller";
+        if (sub == 0x80) return "Display controller";
+        return "Video controller";
+    case 0x04: return "Multimedia device";
     case 0x06:
-        if (sub == 0x00) return "Корневой мост PCI";
-        if (sub == 0x01) return "Мост ISA";
-        return "Мост PCI";
-    case 0x07: return "Порт связи";
-    case 0x08: return "Системный контроллер";
+        if (sub == 0x00) return "PCI host bridge";
+        if (sub == 0x01) return "ISA bridge";
+        return "PCI bridge";
+    case 0x07: return "Communication port";
+    case 0x08: return "System controller";
     case 0x0C:
-        if (sub == 0x03) return "Контроллер USB";
-        return "Контроллер шины";
-    case 0x0D: return "Беспроводной контроллер";
-    default:   return "Устройство PCI";
+        if (sub == 0x03) return "USB controller";
+        return "Bus controller";
+    case 0x0D: return "Wireless controller";
+    default:   return "PCI device";
     }
 }
 
@@ -160,12 +160,12 @@ static void product_name(const struct ac_pci_dev *d, char *out, int max) {
 
 static const char *pci_driver(const struct ac_pci_dev *d) {
     if (is_gm965(d) || d->class_code == 0x03) {
-        if (seq(si.display, "i915")) return "i915 (нативный)";
+        if (seq(si.display, "i915")) return "i915 (native)";
         if (si.width > 0) return "VBE / Multiboot";
-        return "VGA (текстовый)";
+        return "VGA (text mode)";
     }
     if (d->class_code == 0x0C && d->subclass == 0x03) {
-        if (d->prog_if == 0x20) return "ehci отключён (порты на UHCI)";
+        if (d->prog_if == 0x20) return "EHCI disabled (ports on UHCI)";
         return "uhci (USB 1.1, HID + Mass Storage)";
     }
     if (is_e1000(d))
@@ -197,11 +197,11 @@ static void add_pci_item(const struct ac_pci_dev *d) {
 
     product_name(d, it->title, sizeof(it->title));
 
-    scopy(b, "Категория: ", sizeof(b));
+    scopy(b, "Category: ", sizeof(b));
     sadd(b, class_name(d->class_code, d->subclass), sizeof(b));
     add_line(it, b);
 
-    scopy(b, "Производитель: ", sizeof(b));
+    scopy(b, "Vendor: ", sizeof(b));
     const char *vn = vendor_name(d->vendor_id);
     if (vn) sadd(b, vn, sizeof(b));
     else { sadd(b, "0x", sizeof(b)); append_hex(b, d->vendor_id, 4, sizeof(b)); }
@@ -211,11 +211,11 @@ static void add_pci_item(const struct ac_pci_dev *d) {
     append_hex(b, d->vendor_id, 4, sizeof(b));
     sadd(b, ":", sizeof(b));
     append_hex(b, d->device_id, 4, sizeof(b));
-    sadd(b, ", ревизия ", sizeof(b));
+    sadd(b, ", revision ", sizeof(b));
     append_hex(b, d->revision, 2, sizeof(b));
     add_line(it, b);
 
-    scopy(b, "Адрес PCI: ", sizeof(b));
+    scopy(b, "PCI address: ", sizeof(b));
     append_hex(b, d->bus, 2, sizeof(b));
     sadd(b, ":", sizeof(b));
     append_hex(b, d->slot, 2, sizeof(b));
@@ -223,7 +223,7 @@ static void add_pci_item(const struct ac_pci_dev *d) {
     char fn[2] = { (char)('0' + (d->func & 7)), 0 };
     sadd(b, fn, sizeof(b));
     if (d->irq_line == 0xFF) {
-        sadd(b, ", IRQ нет", sizeof(b));
+        sadd(b, ", no IRQ", sizeof(b));
     } else {
         sadd(b, ", IRQ ", sizeof(b));
         snum(b, d->irq_line, sizeof(b));
@@ -249,16 +249,16 @@ static void add_pci_item(const struct ac_pci_dev *d) {
 
     const char *drv = pci_driver(d);
     if (drv) {
-        scopy(b, "Драйвер: ", sizeof(b));
+        scopy(b, "Driver: ", sizeof(b));
         sadd(b, drv, sizeof(b));
     } else {
-        scopy(b, "Драйвер: не назначен", sizeof(b));
+        scopy(b, "Driver: not assigned", sizeof(b));
     }
     add_line(it, b);
 
     if (d->class_code == 0x03 && si.width > 0 && si.height > 0) {
         b[0] = 0;
-        sadd(b, "Режим: ", sizeof(b));
+        sadd(b, "Mode: ", sizeof(b));
         snum(b, (unsigned long)si.width, sizeof(b));
         sadd(b, "x", sizeof(b));
         snum(b, (unsigned long)si.height, sizeof(b));
@@ -270,11 +270,11 @@ static void add_pci_item(const struct ac_pci_dev *d) {
         sadd(b, "MAC:", sizeof(b));
         append_mac(b, si.nic_mac, sizeof(b));
         add_line(it, b);
-        add_line(it, si.nic_link ? "Линк: UP" : "Линк: DOWN");
+        add_line(it, si.nic_link ? "Link: UP" : "Link: DOWN");
     }
     if (d->class_code == 0x01 && si.disk[0]) {
         b[0] = 0;
-        sadd(b, "Накопитель: ", sizeof(b));
+        sadd(b, "Storage: ", sizeof(b));
         sadd(b, si.disk, sizeof(b));
         sadd(b, " (", sizeof(b));
         append_mib(b, si.disk_bytes, sizeof(b));
@@ -288,19 +288,19 @@ static void add_display_item(void) {
     if (!it) return;
     char b[LINE_LEN];
 
-    scopy(it->title, "Экран (framebuffer)", sizeof(it->title));
-    add_line(it, "Категория: Дисплей");
+    scopy(it->title, "Display (framebuffer)", sizeof(it->title));
+    add_line(it, "Category: Display");
     if (seq(si.display, "i915")) {
-        add_line(it, "Драйвер: i915 (нативный, GM965)");
-        add_line(it, "Устройство: Intel GMA X3100");
+        add_line(it, "Driver: i915 (native, GM965)");
+        add_line(it, "Device: Intel GMA X3100");
     } else if (seq(si.display, "VBE")) {
-        add_line(it, "Драйвер: VBE (Multiboot)");
+        add_line(it, "Driver: VBE (Multiboot)");
     } else {
-        add_line(it, "Драйвер: VGA (текстовый режим)");
+        add_line(it, "Driver: VGA (text mode)");
     }
     if (si.width > 0 && si.height > 0) {
         b[0] = 0;
-        sadd(b, "Режим: ", sizeof(b));
+        sadd(b, "Mode: ", sizeof(b));
         snum(b, (unsigned long)si.width, sizeof(b));
         sadd(b, "x", sizeof(b));
         snum(b, (unsigned long)si.height, sizeof(b));
@@ -315,49 +315,49 @@ static void add_disk_item(void) {
     if (!it) return;
     char b[LINE_LEN];
 
-    scopy(it->title, "Накопитель ", sizeof(it->title));
+    scopy(it->title, "Storage ", sizeof(it->title));
     sadd(it->title, si.disk, sizeof(it->title));
-    add_line(it, "Категория: Накопители");
-    scopy(b, "Устройство: ", sizeof(b));
+    add_line(it, "Category: Storage");
+    scopy(b, "Device: ", sizeof(b));
     sadd(b, si.disk, sizeof(b));
     add_line(it, b);
     b[0] = 0;
-    sadd(b, "Объём: ", sizeof(b));
+    sadd(b, "Capacity: ", sizeof(b));
     append_mib(b, si.disk_bytes, sizeof(b));
     add_line(it, b);
     b[0] = 0;
-    sadd(b, "Секторов: ", sizeof(b));
+    sadd(b, "Sectors: ", sizeof(b));
     snum(b, (unsigned long)(si.disk_bytes / 512), sizeof(b));
     add_line(it, b);
-    if (begins(si.disk, "sd")) scopy(b, "Драйвер: ahci", sizeof(b));
-    else if (begins(si.disk, "hd")) scopy(b, "Драйвер: ata", sizeof(b));
-    else if (begins(si.disk, "usb")) scopy(b, "Драйвер: usb-msc (Bulk-Only)", sizeof(b));
-    else scopy(b, "Драйвер: block", sizeof(b));
+    if (begins(si.disk, "sd")) scopy(b, "Driver: ahci", sizeof(b));
+    else if (begins(si.disk, "hd")) scopy(b, "Driver: ata", sizeof(b));
+    else if (begins(si.disk, "usb")) scopy(b, "Driver: usb-msc (Bulk-Only)", sizeof(b));
+    else scopy(b, "Driver: block", sizeof(b));
     add_line(it, b);
 }
 
 static void add_input_item(void) {
     struct dev_item *it = new_item();
     if (!it) return;
-    scopy(it->title, "Клавиатура и мышь PS/2", sizeof(it->title));
-    add_line(it, "Категория: Устройства ввода");
-    add_line(it, "Драйвер: keyboard (PS/2)");
-    add_line(it, "Драйвер: PS/2 mouse");
+    scopy(it->title, "PS/2 keyboard and mouse", sizeof(it->title));
+    add_line(it, "Category: Input devices");
+    add_line(it, "Driver: keyboard (PS/2)");
+    add_line(it, "Driver: PS/2 mouse");
 }
 
 static void add_cpu_item(void) {
     struct dev_item *it = new_item();
     if (!it) return;
     char b[LINE_LEN];
-    scopy(it->title, "Процессор", sizeof(it->title));
-    add_line(it, "Категория: Процессор");
-    scopy(b, "Модель: ", sizeof(b));
-    sadd(b, si.cpu_brand[0] ? si.cpu_brand : "неизвестно", sizeof(b));
+    scopy(it->title, "Processor", sizeof(it->title));
+    add_line(it, "Category: Processor");
+    scopy(b, "Model: ", sizeof(b));
+    sadd(b, si.cpu_brand[0] ? si.cpu_brand : "unknown", sizeof(b));
     add_line(it, b);
-    scopy(b, "Производитель: ", sizeof(b));
-    sadd(b, si.cpu_vendor[0] ? si.cpu_vendor : "неизвестно", sizeof(b));
+    scopy(b, "Vendor: ", sizeof(b));
+    sadd(b, si.cpu_vendor[0] ? si.cpu_vendor : "unknown", sizeof(b));
     add_line(it, b);
-    scopy(b, "Архитектура: ", sizeof(b));
+    scopy(b, "Architecture: ", sizeof(b));
     sadd(b, si.arch[0] ? si.arch : "x86_64", sizeof(b));
     add_line(it, b);
 }
@@ -424,14 +424,14 @@ static int draw_wrapped(int x, int y, const char *utf8, unsigned fg,
 
 static void draw_toolbar(void) {
     z_fill(0, 0, W, 28, 0xE4E8EC);
-    z_text(10, 6, tr("Диспетчер устройств"), 0x101820, 0xE4E8EC);
-    z_button(W - 106, 3, 100, 22, tr("Обновить"));
+    z_text(10, 6, tr("Device Manager"), 0x101820, 0xE4E8EC);
+    z_button(W - 106, 3, 100, 22, tr("Refresh"));
 }
 
 static void draw_list(void) {
     z_fill(LIST_X, LIST_Y, LIST_W, LIST_H, 0xFFFFFF);
     z_fill(LIST_X, LIST_Y, LIST_W, LIST_HEAD, 0xCFD8E0);
-    z_text(LIST_X + 6, LIST_Y + 2, tr("Устройства"), 0x202830, 0xCFD8E0);
+    z_text(LIST_X + 6, LIST_Y + 2, tr("Devices"), 0x202830, 0xCFD8E0);
 
     /* Кнопки прокрутки/перехода по списку. */
     unsigned abg = item_count > LIST_ROWS ? 0xB8C4D0 : 0xDDE2E8;
@@ -465,10 +465,10 @@ static void draw_list(void) {
 static void draw_details(void) {
     z_fill(DET_X, DET_Y, DET_W, DET_H, 0xFFFFFF);
     z_fill(DET_X, DET_Y, DET_W, LIST_HEAD, 0xCFD8E0);
-    z_text(DET_X + 6, DET_Y + 2, tr("Свойства"), 0x202830, 0xCFD8E0);
+    z_text(DET_X + 6, DET_Y + 2, tr("Properties"), 0x202830, 0xCFD8E0);
 
     if (selected < 0 || selected >= item_count) {
-        z_text(DET_TXT_X, 64, tr("Устройство не выбрано"), 0x707880, 0xFFFFFF);
+        z_text(DET_TXT_X, 64, tr("No device selected"), 0x707880, 0xFFFFFF);
         return;
     }
     struct dev_item *it = &items[selected];
@@ -488,15 +488,15 @@ static void draw_status(void) {
     int y = H - 24;
     z_fill(0, y, W, 24, 0xD8DCE0);
     char b[LINE_LEN];
-    scopy(b, "Устройств: ", sizeof(b));
+    scopy(b, "Devices: ", sizeof(b));
     snum(b, (unsigned long)item_count, sizeof(b));
     sadd(b, " (PCI: ", sizeof(b));
     snum(b, (unsigned long)pci_total, sizeof(b));
     sadd(b, ")", sizeof(b));
     if (item_count) {
-        sadd(b, " | Выбрано ", sizeof(b));
+        sadd(b, " | Selected ", sizeof(b));
         snum(b, (unsigned long)(selected + 1), sizeof(b));
-        sadd(b, " из ", sizeof(b));
+        sadd(b, " of ", sizeof(b));
         snum(b, (unsigned long)item_count, sizeof(b));
     }
     z_text(10, y + 4, tr(b), 0x303840, 0xD8DCE0);
@@ -539,7 +539,7 @@ static void click(int x, int y) {
 }
 
 ENTRY {
-    z_window(tr("Диспетчер устройств"), W, H);
+    z_window(tr("Device Manager"), W, H);
     refresh();
     draw_all();
     for (;;) {
