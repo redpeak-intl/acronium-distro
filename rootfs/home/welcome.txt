@@ -1,0 +1,4 @@
+Welcome to Acronium.
+
+Double click a folder or file in Files to open it.
+Press Save in the editor to keep changes.

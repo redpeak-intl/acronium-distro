@@ -1,0 +1,8 @@
+Terminal:sh
+Files:files
+Editor:edit
+Calculator:calc
+Paint:paint
+Clock:clock
+Диспетчер устройств:devices
+О системе:about
