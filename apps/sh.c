@@ -59,9 +59,11 @@ static void run(char *line) {
     char *p = line;
     for (int i = 0; i < 3; i++) {
         while (*p == ' ') p++;
+        char end = ' ';
+        if (*p == '"') { end = '"'; p++; }   /* имена с пробелами — в кавычках */
         argv[i] = p;
-        if (i == 2) break;                 /* остаток строки — одним куском */
-        while (*p && *p != ' ') p++;
+        if (i == 2 && end == ' ') break;     /* остаток строки — одним куском */
+        while (*p && *p != end) p++;
         if (*p) *p++ = 0;
     }
     const char *cmd = argv[0];
@@ -86,6 +88,7 @@ static void run(char *line) {
         for (int i = 0; (r = fs_readdir(a, i, &d)) == 1; i++) {
             print(d.name);
             if (d.is_dir) put('/');
+            else if (d.size == 0xFFFFFFFFu) print("  4G+");
             else { char s[16] = "  "; snum(s, d.size, sizeof(s)); print(s); }
             put('\n');
         }

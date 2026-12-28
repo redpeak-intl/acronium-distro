@@ -99,7 +99,13 @@ ENTRY {
         struct ac_msg m;
         z_wait(&m);
         if (m.type == ZP_CLICK) click(m.arg[0], m.arg[1]);
-        else if (m.type == ZP_KEY && mode) {
+        else if (m.type == ZP_RCLICK) click(0, 0);          /* вверх */
+        else if (m.type == ZP_SCROLL) {
+            if (m.arg[0] > 0 && count == ROWS) page++;
+            else if (m.arg[0] < 0 && page) page--;
+            else continue;
+            load();
+        } else if (m.type == ZP_KEY && mode) {
             int c = m.arg[0], n = slen(name);
             if (c == '\n') create();
             else if (c == '\b') { if (n) name[n - 1] = 0; }

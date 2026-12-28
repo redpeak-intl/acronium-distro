@@ -29,11 +29,15 @@ ENTRY {
             if (y >= 28) dot(x, y, color);
             else if (x >= 266) z_fill(0, 28, 320, 212, 0xFFFFFF);
             else if (x < 210) color = colors[x / 30];
+        } else if (m.type == ZP_RCLICK) {          /* ластик */
+            lx = x; ly = y;
+            dot(x, y, 0xFFFFFF);
         } else if (m.type == ZP_DRAG && lx >= 0) {
+            unsigned c = m.arg[2] & 2 ? 0xFFFFFF : color;
             int dx = x - lx, dy = y - ly;
             int ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
             int n = (ax > ay ? ax : ay) / 3 + 1;
-            for (int i = 1; i <= n; i++) dot(lx + dx * i / n, ly + dy * i / n, color);
+            for (int i = 1; i <= n; i++) dot(lx + dx * i / n, ly + dy * i / n, c);
             lx = x; ly = y;
         }
     }

@@ -103,6 +103,8 @@ ENTRY {
         struct ac_msg m;
         z_wait(&m);
         if (m.type == ZP_KEY) key(m.arg[0]);
+        else if (m.type == ZP_SCROLL)
+            for (int i = 0; i < 3; i++) key(m.arg[0] > 0 ? AC_KEY_DOWN : AC_KEY_UP);
         else if (m.type == ZP_CLICK && m.arg[1] < 26 && m.arg[0] < 68) {
             if (!readonly) {
                 r = fs_write(path, buf, len);

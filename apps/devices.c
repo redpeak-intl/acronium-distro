@@ -547,6 +547,9 @@ ENTRY {
         z_wait(&m);
         if (m.type == ZP_CLICK) {
             click(m.arg[0], m.arg[1]);
+        } else if (m.type == ZP_SCROLL) {
+            select_step(m.arg[0] > 0 ? 1 : -1);
+            draw_all();
         } else if (m.type == ZP_KEY) {
             int c = m.arg[0];
             if (c == AC_KEY_UP || c == 'k' || c == 'K') {

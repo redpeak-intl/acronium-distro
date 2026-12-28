@@ -1,7 +1,12 @@
 # Дистрибутив: ядро + zserver + программы -> загрузочный ISO и диск FAT32.
 KERNEL   ?= ../libreacronium
 ZSERVER  ?= ../zserver
-GRUB_DIR ?= /usr/lib/grub/i386-pc
+# Путь к модулям GRUB (i386-pc). Ищем сами: на разных дистрибутивах он лежит
+# либо в /usr/lib, либо в /usr/lib64.
+GRUB_DIR ?= $(firstword $(wildcard /usr/lib/grub/i386-pc /usr/lib64/grub/i386-pc /usr/share/grub/i386-pc))
+
+# /sbin и /usr/sbin нужны для mkfs.fat, которых обычно нет в PATH.
+export PATH := /usr/sbin:/sbin:$(PATH)
 
 CFLAGS := -m64 -ffreestanding -nostdlib -fno-pie -mcmodel=large -O2 -Wall -Wextra \
           -mno-red-zone -mno-sse -mno-mmx -fno-stack-protector -fno-asynchronous-unwind-tables \
@@ -21,9 +26,10 @@ build/bin/%.elf: apps/%.c lib/libc.h $(ZSERVER)/lib/*.h $(KERNEL)/include/acroni
 zserver:
 	$(MAKE) -C $(ZSERVER) KERNEL=$(abspath $(KERNEL))
 
-iso:
+iso: disk
 	$(MAKE) -C $(KERNEL) ARCH=x86_64 clean
-	$(MAKE) -C $(KERNEL) ARCH=x86_64 GFX=1 GRUB_DIR=$(GRUB_DIR) iso
+	$(MAKE) -C $(KERNEL) ARCH=x86_64 GFX=1 GRUB_DIR=$(GRUB_DIR) \
+	    BOOT_MODULES=$(abspath $(DISK)):disk iso
 	@mkdir -p build && cp $(KERNEL)/acronium-x86_64.iso $(ISO)
 
 # Диск создаётся один раз: файлы пользователя переживают пересборку.
@@ -34,6 +40,7 @@ disk: apps zserver
 	    mmd -i $(DISK) ::/bin ::/etc && mcopy -s -i $(DISK) rootfs/home ::/ ; fi
 	mcopy -o -i $(DISK) $(APPS) $(ZSERVER)/build/zserver.elf $(ZSERVER)/build/demo.elf ::/bin/
 	mcopy -o -i $(DISK) rootfs/etc/menu.txt ::/etc/
+	@mmd -D s -i $(DISK) ::/mnt 2>/dev/null || true
 
 run: all
 	qemu-system-x86_64 -boot d -cdrom $(ISO) -drive file=$(DISK),format=raw -m 256

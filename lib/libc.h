@@ -93,7 +93,7 @@ static inline const char *tr(const char *s) {
 static inline const char *fs_error(long e) {
     static const char *const names[] = { "not found", "already exists", "no space",
         "I/O error", "not a directory", "is a directory", "directory not empty",
-        "invalid argument", "file too big" };
-    return e < 0 && e >= -9 ? names[-e - 1] : "error";
+        "invalid argument", "file too big", "read-only disk" };
+    return e < 0 && e >= -10 ? names[-e - 1] : "error";
 }
 #endif
