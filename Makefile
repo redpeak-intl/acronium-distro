@@ -39,6 +39,7 @@ disk: apps zserver
 	    truncate -s 64M $(DISK) && mkfs.fat -F 32 -n ACRONIUM $(DISK) >/dev/null && \
 	    mmd -i $(DISK) ::/bin ::/etc && mcopy -s -i $(DISK) rootfs/home ::/ ; fi
 	mcopy -o -i $(DISK) $(APPS) $(ZSERVER)/build/zserver.elf $(ZSERVER)/build/demo.elf ::/bin/
+	mcopy -o -i $(DISK) kolibri/*.kex ::/bin/
 	mcopy -o -i $(DISK) rootfs/etc/menu.txt ::/etc/
 	@mmd -D s -i $(DISK) ::/mnt 2>/dev/null || true
 

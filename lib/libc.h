@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Минимальная libc дистрибутива: строки, пути и файлы. */
 #ifndef LIBC_H
 #define LIBC_H
@@ -90,6 +90,7 @@ static inline const char *tr(const char *s) {
     return out;
 }
 
+static inline long http_get(const struct ac_url *u, char *b, long cap) { return sys3(SYS_HTTP_GET, (long)u, (long)b, cap); }
 static inline const char *fs_error(long e) {
     static const char *const names[] = { "not found", "already exists", "no space",
         "I/O error", "not a directory", "is a directory", "directory not empty",

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Диспетчер устройств: PCI-устройства, дисплей, накопители и ввод. */
 #include "libc.h"
 

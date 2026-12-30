@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Терминал с оболочкой в userspace. */
 #include "libc.h"
 
@@ -72,9 +72,14 @@ static void run(char *line) {
     path_join(b, cwd, argv[2]);
     long r = 0;
     if (!*cmd) return;
+    if (seq(cmd, "poweroff")) {
+        __asm__ volatile("int $0x80" : : "a"((long)SYS_POWEROFF) : "memory");
+        print("poweroff failed\n");
+        return;
+    }
     if (seq(cmd, "help"))
         print("ls [dir]  cd dir  pwd  cat file  mkdir dir  rm path  cp a b  mv a b\n"
-              "write file text  echo text  edit file  run program  clear  exit\n");
+              "write file text  echo text  edit file  run program  clear  poweroff  exit\n");
     else if (seq(cmd, "pwd")) { print(cwd); put('\n'); }
     else if (seq(cmd, "clear")) { for (int i = 0; i < ROWS; i++) screen[i][0] = 0; row = col = dirty_from = 0; }
     else if (seq(cmd, "exit")) ac_exit();

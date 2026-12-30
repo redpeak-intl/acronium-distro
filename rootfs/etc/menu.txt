@@ -1,8 +1,18 @@
 Terminal:sh
 Files:files
 Editor:edit
+Web Browser:web
 Calculator:calc
 Paint:paint
 Clock:clock
 Device Manager:devices
 About System:about
+Display:display
+2048:2048
+Minesweeper:mine
+Snake:snake
+Tetris (Kolibri):tetris
+15 puzzle (Kolibri):15
+Pipes (Kolibri):pipes
+Pong (Kolibri):pong3
+Colors (Kolibri):colorref

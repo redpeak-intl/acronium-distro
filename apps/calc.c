@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Калькулятор целых чисел: мышь или клавиатура. */
 #include "zclient.h"
 

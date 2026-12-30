@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /* «О системе»: версия, процессор, память, дисплей, накопитель и сеть. */
 #include "libc.h"
 
@@ -53,7 +53,7 @@ static void draw_all(void) {
     sadd(buf, si.version, sizeof(buf));
     sadd(buf, " | ", sizeof(buf));
     sadd(buf, si.arch, sizeof(buf));
-    sadd(buf, " | GPL-3.0-or-later", sizeof(buf));
+    sadd(buf, " | GPL-2.0-or-later", sizeof(buf));
     z_text(16, 27, tr(buf), 0xDCE8FF, 0x2F6FD0);
 
     /* 1. Версия ядра */
@@ -136,7 +136,7 @@ static void draw_all(void) {
     z_text(16, UPTIME_Y, tr("Uptime:"), 0x606060, 0xFFFFFF);
 
     z_fill(16, 292, W - 32, 1, 0xC8D0D8);
-    z_text(16, 302, tr("License: GPL-3.0-or-later | (c) 2026 REDPEAK Software"),
+    z_text(16, 302, tr("License: GPL-2.0-or-later | (c) 2026 REDPEAK Software"),
            0x505860, 0xFFFFFF);
     z_text(16, 320, tr("LibreAcronium kernel | Z11 display server"),
            0x808890, 0xFFFFFF);

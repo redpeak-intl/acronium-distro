@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-2.0-or-later */
 /* Проводник: каталоги открываются щелчком, файлы — в редакторе. */
 #include "libc.h"
 
