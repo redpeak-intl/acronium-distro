@@ -7,7 +7,7 @@ Paint:paint
 Clock:clock
 Device Manager:devices
 About System:about
-Display:display
+Settings:display
 2048:2048
 Minesweeper:mine
 Snake:snake
