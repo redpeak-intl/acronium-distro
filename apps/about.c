@@ -138,7 +138,7 @@ static void draw_all(void) {
     z_fill(16, 292, W - 32, 1, 0xC8D0D8);
     z_text(16, 302, tr("License: GPL-2.0-or-later | (c) 2026 REDPEAK Software"),
            0x505860, 0xFFFFFF);
-    z_text(16, 320, tr("LibreAcronium kernel | Z11 display server"),
+    z_text(16, 320, tr("LibreAcronium kernel | Z11 " ZSERVER_VERSION),
            0x808890, 0xFFFFFF);
 
     draw_uptime();
