@@ -1,6 +1,8 @@
 /* Самопроверка системных вызовов. */
 #include "ipc.h"
 #include <fcntl.h>
+#include <sys/syscall.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <time.h>
 
@@ -49,6 +51,18 @@ int main(void) {
     nanosleep(&d, 0);
     clock_gettime(CLOCK_MONOTONIC, &t1);
     check("clock/sleep", (t1.tv_sec - t0.tv_sec) * 1000 + (t1.tv_nsec - t0.tv_nsec) / 1000000 >= 80);
+
+    /* регрессии: ядро должно отказывать, а не падать */
+    struct sockaddr_un sa = { .sun_family = AF_UNIX, .sun_path = "/run/lxtest" };
+    int srv = socket(AF_UNIX, SOCK_STREAM, 0), cli = socket(AF_UNIX, SOCK_STREAM, 0);
+    bind(srv, (void *)&sa, sizeof sa);
+    listen(srv, 4);
+    check("connect", !connect(cli, (void *)&sa, sizeof sa));
+    check("connect twice", connect(cli, (void *)&sa, sizeof sa) == -1 && errno == EISCONN);
+    int m = syscall(SYS_memfd_create, "x", 0);
+    check("mmap bad off", !ftruncate(m, 4096) &&
+          syscall(SYS_mmap, 0L, 4096L, 3L, 1L, (long)m, -4096L) == -1);
+    check("getcwd size 0", syscall(SYS_getcwd, 0x8030000000UL, 0UL) == -1);
 
     printf("lxtest: %s\n", bad ? "FAILED" : "ALL OK");
     return bad;
