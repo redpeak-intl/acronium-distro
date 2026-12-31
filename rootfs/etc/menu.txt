@@ -1,18 +1,18 @@
-Terminal:sh
-Files:files
-Editor:edit
-Web Browser:web
-Calculator:calc
-Paint:paint
-Clock:clock
-Device Manager:devices
-About System:about
-Settings:display
-2048:2048
-Minesweeper:mine
-Snake:snake
-Tetris (Kolibri):tetris
-15 puzzle (Kolibri):15
-Pipes (Kolibri):pipes
-Pong (Kolibri):pong3
-Colors (Kolibri):colorref
+Terminal:sh:System
+Files:files:System
+Editor:edit:Utilities
+Web Browser:web:Internet
+Calculator:calc:Utilities
+Paint:paint:Graphics
+Clock:clock:Utilities
+Device Manager:devices:System
+About System:about:System
+Settings:display:System
+2048:2048:Games
+Minesweeper:mine:Games
+Snake:snake:Games
+Tetris (Kolibri):tetris:Games
+15 puzzle (Kolibri):15:Games
+Pipes (Kolibri):pipes:Games
+Pong (Kolibri):pong3:Games
+Colors (Kolibri):colorref:Games
