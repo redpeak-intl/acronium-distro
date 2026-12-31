@@ -40,6 +40,8 @@ disk: apps zserver
 	    mmd -i $(DISK) ::/bin ::/etc && mcopy -s -i $(DISK) rootfs/home ::/ ; fi
 	mcopy -o -i $(DISK) $(APPS) $(ZSERVER)/build/zserver.elf $(ZSERVER)/build/demo.elf ::/bin/
 	mcopy -o -i $(DISK) kolibri/*.kex ::/bin/
+	$(MAKE) linux
+	mcopy -o -i $(DISK) build/linux/*.elf ::/bin/
 	mcopy -o -i $(DISK) rootfs/etc/menu.txt ::/etc/
 	@mmd -D s -i $(DISK) ::/mnt 2>/dev/null || true
 
@@ -50,3 +52,11 @@ clean:
 	rm -rf build
 
 .PHONY: all apps zserver iso disk run clean
+
+# Программы на настоящей libc (musl), обычный ABI Linux. Нужен пакет musl-tools.
+MUSLCC ?= musl-gcc
+linux: $(patsubst linux/%.c,build/linux/%.elf,$(wildcard linux/*.c))
+build/linux/%.elf: linux/%.c linux/ipc.h
+	@mkdir -p build/linux
+	$(MUSLCC) -static-pie -fPIE -O2 -s -Wall $< -o $@
+.PHONY: linux
