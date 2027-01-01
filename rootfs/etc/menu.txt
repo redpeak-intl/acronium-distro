@@ -11,8 +11,8 @@ Settings:display:System
 2048:2048:Games
 Minesweeper:mine:Games
 Snake:snake:Games
-Tetris (Kolibri):tetris:Games
-15 puzzle (Kolibri):15:Games
-Pipes (Kolibri):pipes:Games
-Pong (Kolibri):pong3:Games
-Colors (Kolibri):colorref:Games
+Tetris (Kolibri):tetris:Kolibri
+15 puzzle (Kolibri):15:Kolibri
+Pipes (Kolibri):pipes:Kolibri
+Pong (Kolibri):pong3:Kolibri
+Colors (Kolibri):colorref:Kolibri
