@@ -16,3 +16,4 @@ Tetris (Kolibri):tetris:Kolibri
 Pipes (Kolibri):pipes:Kolibri
 Pong (Kolibri):pong3:Kolibri
 Colors (Kolibri):colorref:Kolibri
+Widget Gallery:gallery:Utilities
